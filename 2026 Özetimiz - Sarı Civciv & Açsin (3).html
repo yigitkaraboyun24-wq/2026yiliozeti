@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 Özetimiz | Sarı Civciv & Açsin</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display, Great Vibes & Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bordoDark: '#2b050b',
+                        bordoMid: '#460811',
+                        bordoLight: '#5e0b15',
+                        gold: '#f5c84c',
+                        goldDark: '#d4af37',
+                        cream: '#fff8f0',
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        script: ['"Great Vibes"', 'cursive'],
+                        sans: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at top center, #5e0b15 0%, #3d060d 45%, #2b050b 100%);
+            color: #fff8f0;
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Kar ve Konfeti Canvas Katmanları */
+        #snowCanvas, #confettiCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        #snowCanvas { z-index: 1; }
+        #confettiCanvas { z-index: 60; }
+
+        /* İçerik Katmanı */
+        .content-layer {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Altın Parıltılı Metin */
+        .gold-text {
+            background: linear-gradient(135deg, #fff2b2 0%, #f5c84c 40%, #d4af37 70%, #fce8a6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 20px rgba(245, 200, 76, 0.25);
+        }
+
+        /* Altın Çerçeve Glow */
+        .gold-border-glow {
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.2), inset 0 0 15px rgba(212, 175, 55, 0.1);
+        }
+
+        /* Polaroid Kart Stili */
+        .polaroid-card {
+            background: #fff8f0;
+            color: #2b050b;
+            padding: 14px 14px 22px 14px;
+            border-radius: 12px;
+            box-shadow: 0 18px 35px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(212, 175, 55, 0.35);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+        }
+        .polaroid-card:hover {
+            transform: translateY(-8px) scale(1.02) rotate(0deg) !important;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.55), 0 0 20px rgba(245, 200, 76, 0.4);
+            z-index: 20;
+        }
+
+        /* 3D Flip Kart (Aşk Notları) */
+        .flip-card {
+            perspective: 1000px;
+            height: 220px;
+            cursor: pointer;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .flip-card-front {
+            background: linear-gradient(145deg, #4b0912, #2e050b);
+            border: 2px solid rgba(245, 200, 76, 0.55);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+        }
+        .flip-card-back {
+            background: linear-gradient(145deg, #fff8f0, #f5e6d3);
+            color: #3d060d;
+            border: 2px solid #d4af37;
+            transform: rotateY(180deg);
+            box-shadow: 0 12px 30px rgba(245, 200, 76, 0.25);
+        }
+
+        /* Büyük Final Cevabı Animasyonu */
+        @keyframes revealPop {
+            0% { transform: scale(0.4); opacity: 0; }
+            60% { transform: scale(1.12); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .reveal-animate {
+            animation: revealPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Hafif Zıplama Animasyonu */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .float-slow {
+            animation: gentleFloat 3.5s ease-in-out infinite;
+        }
+
+        /* Müzik Çalarken Nabız (Pulse) Efekti */
+        @keyframes musicPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 200, 76, 0.55); }
+            50% { transform: scale(1.06); box-shadow: 0 0 0 12px rgba(245, 200, 76, 0); }
+        }
+        .music-playing {
+            animation: musicPulse 1.8s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold selection:text-bordoDark">
+
+    <!-- Kar Yağışı Canvas -->
+    <canvas id="snowCanvas"></canvas>
+    <!-- Konfeti Canvas -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Sağ Alt Köşe Katlanabilir Mini Müzik Widget'ı (Iframe / Embed içermez) -->
+    <div id="musicWidgetWrapper" class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2.5">
+        <!-- Açılır Müzik Paneli -->
+        <div id="musicPanel" class="hidden w-72 sm:w-80 rounded-2xl bg-gradient-to-b from-bordoLight/95 to-bordoDark/95 border-2 border-gold/70 p-4 shadow-2xl shadow-black/70 backdrop-blur-md text-cream">
+            <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-gold/25">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🎄</span>
+                    <div>
+                        <p class="font-serif text-sm font-bold text-gold leading-tight">Yılbaşı Şarkısı</p>
+                        <p class="text-[10px] text-cream/65 tracking-wider uppercase">Müzik Seçenekleri</p>
+                    </div>
+                </div>
+                <button onclick="toggleMusicPanel()" title="Kapat" class="w-7 h-7 rounded-full bg-bordoDark/80 border border-gold/30 text-gold hover:bg-gold hover:text-bordoDark flex items-center justify-center text-xs transition-colors cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <!-- 1. Seçenek: Doğrudan YouTube Linki (0:59) -->
+            <a href="https://www.youtube.com/watch?v=aAkMkVFwAoo&t=59s" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-goldDark via-gold to-goldDark text-bordoDark font-semibold text-xs sm:text-sm shadow-lg shadow-gold/20 hover:scale-[1.02] active:scale-95 transition-all duration-200 mb-3">
+                <span>YouTube'da 0:59'dan Aç ↗</span>
+            </a>
+
+            <!-- 2. Seçenek: Yerel MP3 Seçici & Native HTML5 Audio -->
+            <div class="pt-2.5 border-t border-gold/20">
+                <input type="file" id="mp3FileInput" accept="audio/mpeg,audio/mp3,audio/*" class="hidden" onchange="handleLocalAudio(event)">
+                <label for="mp3FileInput" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-bordoDark/80 border border-gold/50 text-gold hover:bg-gold/15 font-medium text-xs sm:text-sm transition-colors cursor-pointer">
+                    <span>📂 Kendi MP3 Dosyanı Seç</span>
+                </label>
+
+                <p id="selectedAudioName" class="hidden text-[11px] text-cream/80 mt-2 truncate text-center"></p>
+
+                <!-- HTML5 Audio Oynatıcı -->
+                <audio id="localAudioPlayer" controls class="hidden w-full mt-2.5 h-9 rounded-lg"></audio>
+            </div>
+        </div>
+
+        <!-- Sağ Alt Köşe Aç/Kapat Butonu -->
+        <button id="musicToggleBtn" onclick="toggleMusicPanel()" class="inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-gradient-to-r from-bordoLight via-bordoMid to-bordoDark border-2 border-gold/80 text-cream font-medium text-xs sm:text-sm shadow-2xl shadow-black/60 hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer backdrop-blur-md">
+            <span id="musicIcon" class="text-base sm:text-lg">🎵</span>
+            <span id="musicLabel" class="tracking-wide">Yılbaşı Şarkısı</span>
+        </button>
+    </div>
+
+    <!-- Ana İçerik -->
+    <div class="content-layer">
+
+        <!-- 1. HERO SECTION -->
+        <header class="min-h-screen flex flex-col items-center justify-center text-center px-6 py-16 relative">
+            <!-- Dekoratif Üst Rozet -->
+            <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-gold/40 bg-bordoDark/60 backdrop-blur-md text-gold text-xs sm:text-sm tracking-widest uppercase mb-8 gold-border-glow">
+                <span>✨</span>
+                <span>Mutlu Yıllar • 2027</span>
+                <span>✨</span>
+            </div>
+
+            <!-- Ana Başlık -->
+            <h1 class="font-serif font-bold text-5xl sm:text-7xl md:text-8xl tracking-tight gold-text leading-tight mb-4">
+                2026 Özetimiz
+            </h1>
+
+            <!-- Alt Başlık (İsimler) -->
+            <p class="font-script text-4xl sm:text-5xl md:text-6xl text-cream/95 mt-2 mb-6">
+                Sarı Civciv &amp; Açsin (Sudem)
+            </p>
+
+            <!-- Kısa Romantik Açıklama -->
+            <p class="max-w-xl text-sm sm:text-base text-cream/80 font-light leading-relaxed mb-10">
+                Birlikte güldüğümüz, ısındığımız, el ele yürüdüğümüz ve her anıyla bana evim gibi hissettiren o güzel yılın küçük bir hatırası...
+            </p>
+
+            <!-- Yönlendirme Butonu -->
+            <a href="#anilar" class="group inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-goldDark via-gold to-goldDark text-bordoDark font-semibold text-sm sm:text-base shadow-xl shadow-gold/20 hover:shadow-gold/40 hover:scale-105 transition-all duration-300">
+                <span>Anılarımıza İnelim</span>
+                <svg class="w-5 h-5 transform group-hover:translate-y-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                </svg>
+            </a>
+
+            <!-- Alt Dekoratif Ok -->
+            <div class="absolute bottom-8 left-1/2 -translate-x-1/2 text-gold/60 float-slow">
+                <span class="text-2xl">♥</span>
+            </div>
+        </header>
+
+        <!-- 2. 2026 ANI GALERİSİ (POLAROID DUVARI) -->
+        <section id="anilar" class="max-w-6xl mx-auto px-5 sm:px-8 py-20">
+            <div class="text-center mb-14">
+                <span class="text-gold text-xs uppercase tracking-[0.25em] font-medium">Zaman Tüneli</span>
+                <h2 class="font-serif text-3xl sm:text-5xl font-bold gold-text mt-2 mb-4">2026 Anı Galerimiz</h2>
+                <p class="text-cream/75 text-sm sm:text-base max-w-2xl mx-auto">
+                    Her karenin üzerine tıklayarak fotoğraf ekleyebilir/değiştirebilir ve büyüteç ikonuna basarak tam ekran inceleyebilirsin.
+                </p>
+            </div>
+
+            <!-- Polaroid Kartları Grid -->
+            <div id="polaroidGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10 items-start">
+                <!-- JavaScript ile dinamik oluşturulacak -->
+            </div>
+        </section>
+
+        <!-- Ayırıcı -->
+        <div class="flex items-center justify-center gap-4 my-8 opacity-60 px-6">
+            <div class="h-px bg-gradient-to-r from-transparent via-gold to-transparent w-32 sm:w-64"></div>
+            <span class="text-gold text-xl">✦</span>
+            <div class="h-px bg-gradient-to-r from-transparent via-gold to-transparent w-32 sm:w-64"></div>
+        </div>
+
+        <!-- 3. "TIKLA VE AÇ" AŞK NOTLARI (6 ADET 3D FLIP KART) -->
+        <section id="notlar" class="max-w-5xl mx-auto px-5 sm:px-8 py-20">
+            <div class="text-center mb-14">
+                <span class="text-gold text-xs uppercase tracking-[0.25em] font-medium">Kalbimden Sana</span>
+                <h2 class="font-serif text-3xl sm:text-5xl font-bold gold-text mt-2 mb-4">Tıkla ve Aç Notlar</h2>
+                <p class="text-cream/75 text-sm sm:text-base max-w-xl mx-auto">
+                    Her kapalı zarfın içinde senin için sakladığım küçük bir not var. Açmak için kartlara dokun sevgilim.
+                </p>
+            </div>
+
+            <!-- 3x2 Masaüstü / 2x3 veya 1x6 Mobil Grid -->
+            <div id="notesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- JavaScript ile dinamik oluşturulacak -->
+            </div>
+        </section>
+
+        <!-- 4. BÜYÜK FİNAL SORUSU -->
+        <section id="final" class="max-w-3xl mx-auto px-5 sm:px-8 py-24">
+            <div class="relative rounded-3xl p-8 sm:p-14 text-center bg-gradient-to-b from-bordoLight/80 to-bordoDark/95 border-2 border-gold/60 gold-border-glow backdrop-blur-md overflow-hidden">
+                <!-- Köşe Dekorasyonları -->
+                <div class="absolute top-4 left-4 text-gold/50 text-2xl">✦</div>
+                <div class="absolute top-4 right-4 text-gold/50 text-2xl">✦</div>
+                <div class="absolute bottom-4 left-4 text-gold/50 text-2xl">✦</div>
+                <div class="absolute bottom-4 right-4 text-gold/50 text-2xl">✦</div>
+
+                <span class="inline-block px-4 py-1.5 rounded-full bg-gold/15 border border-gold/40 text-gold text-xs tracking-widest uppercase mb-6">
+                    Büyük Final Sorusu
+                </span>
+
+                <h2 class="font-serif text-3xl sm:text-5xl font-bold text-cream leading-snug mb-10">
+                    Sarı Civciv'in en büyük şansı nedir?
+                </h2>
+
+                <!-- Cevap Butonu -->
+                <button id="revealBtn" onclick="revealFinalAnswer()" class="inline-flex items-center gap-3 px-10 py-5 rounded-full bg-gradient-to-r from-goldDark via-gold to-goldDark text-bordoDark font-bold text-lg sm:text-xl shadow-2xl shadow-gold/30 hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer">
+                    <span>Cevabı Gör</span>
+                    <span class="text-2xl">🎁</span>
+                </button>
+
+                <!-- Gizli Cevap Alanı -->
+                <div id="finalAnswerBox" class="hidden mt-8">
+                    <div class="reveal-animate">
+                        <p class="font-serif font-bold text-6xl sm:text-8xl gold-text tracking-wide my-4">
+                            SEN! <span class="text-red-500 drop-shadow-lg" style="-webkit-text-fill-color: #ef4444;">♥</span>
+                        </p>
+                        <p class="font-script text-3xl sm:text-4xl text-cream/95 mt-4">
+                            Nice mutlu senelere sevgilim, iyi ki varsın ♥
+                        </p>
+                        <button onclick="launchConfetti()" class="mt-8 text-xs sm:text-sm text-gold/80 hover:text-gold underline underline-offset-4 cursor-pointer">
+                            Konfetileri tekrar patlat ✨
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. FOOTER -->
+        <footer class="text-center px-6 py-12 border-t border-gold/20 bg-bordoDark/40">
+            <p class="font-serif text-lg sm:text-xl text-cream/90">
+                Nice mutlu senelere <span class="text-gold font-semibold">Açsin &amp; Sarı Civciv</span>
+            </p>
+            <p class="text-xs sm:text-sm text-cream/60 mt-2 tracking-widest uppercase">
+                2026 <span class="text-red-400">♥</span> 2027
+            </p>
+        </footer>
+    </div>
+
+    <!-- LIGHTBOX MODAL (Tam Ekran Fotoğraf Görüntüleme) -->
+    <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4" onclick="closeLightbox(event)">
+        <div class="relative max-w-3xl w-full bg-cream rounded-2xl p-4 sm:p-6 shadow-2xl border-2 border-gold" onclick="event.stopPropagation()">
+            <button onclick="closeLightbox()" class="absolute -top-4 -right-4 w-10 h-10 rounded-full bg-gold text-bordoDark font-bold text-xl flex items-center justify-center shadow-lg hover:scale-110 transition-transform cursor-pointer">
+                ✕
+            </button>
+            <div class="w-full max-h-[70vh] overflow-hidden rounded-xl bg-bordoDark/10 flex items-center justify-center">
+                <img id="lightboxImg" src="" alt="Anı Fotoğrafı" class="w-full h-full max-h-[70vh] object-contain rounded-xl">
+            </div>
+            <div class="mt-4 text-center text-bordoDark">
+                <p id="lightboxDate" class="text-xs uppercase tracking-widest text-goldDark font-semibold"></p>
+                <p id="lightboxTitle" class="font-serif text-xl sm:text-2xl font-bold mt-1"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        /* ==========================================
+           5. KATLANABİLİR MİNİ MÜZİK WİDGET'I (YEREL MP3 + YOUTUBE LİNK)
+        ========================================== */
+        let currentAudioObjectUrl = null;
+
+        function toggleMusicPanel() {
+            const panel = document.getElementById('musicPanel');
+            panel.classList.toggle('hidden');
+        }
+
+        function handleLocalAudio(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const audioPlayer = document.getElementById('localAudioPlayer');
+            const nameLabel = document.getElementById('selectedAudioName');
+            const toggleBtn = document.getElementById('musicToggleBtn');
+
+            if (currentAudioObjectUrl) {
+                URL.revokeObjectURL(currentAudioObjectUrl);
+            }
+
+            currentAudioObjectUrl = URL.createObjectURL(file);
+            audioPlayer.src = currentAudioObjectUrl;
+            audioPlayer.classList.remove('hidden');
+
+            nameLabel.textContent = `🎶 ${file.name}`;
+            nameLabel.classList.remove('hidden');
+
+            audioPlayer.onplay = () => {
+                toggleBtn.classList.add('music-playing');
+            };
+            audioPlayer.onpause = () => {
+                toggleBtn.classList.remove('music-playing');
+            };
+            audioPlayer.onended = () => {
+                toggleBtn.classList.remove('music-playing');
+            };
+
+            audioPlayer.play().catch(() => {
+                // Tarayıcı otomatik oynatmayı engellerse kullanıcı kontrollerden başlatabilir.
+            });
+        }
+
+        /* ==========================================
+           BAŞLATMA
+        ========================================== */
+        window.addEventListener('resize', () => {
+            resizeCanvases();
+            initSnow();
+        });
+
+        window.onload = function() {
+            resizeCanvases();
+            initSnow();
+            animateSnow();
+            renderPolaroids();
+            renderNotes();
+        };
+    </script>
+</body>
+</html>
